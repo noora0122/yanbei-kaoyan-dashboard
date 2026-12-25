@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}进度诊断 · 研备{% endblock %}
+
+{% block content %}
+  {% set overall = model['overall'] %}
+  <div class="page-head">
+    <div>
+      <h1>进度诊断</h1>
+      <p class="sub">预测型引擎：用你近 {{ model['window_days'] }} 天的真实速度，回答「复习得完吗 · 差在哪 · 怎么办」</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-ghost" href="{{ url_for('index') }}">← 返回仪表盘</a>
+    </div>
+  </div>
+
+  <!-- 总体结论 -->
+  <section class="card">
+    <div class="pace-hero">
+      <div class="pace-hero-left">
+        <span class="status-pill status-{{ overall['status'] }}">{{ status_labels[overall['status']] }}</span>
+        {% if overall['status'] == 'done' %}
+          <h2 class="pace-conclusion">全部计划已完成 🎉</h2>
+          <p class="pace-detail">没有剩余任务，接下来的时间全部交给错题复盘与模拟训练。</p>
+        {% elif overall['status'] == 'unknown' %}
+          <h2 class="pace-conclusion">还没有足够的完成记录</h2>
+          <p class="pace-detail">
+            近 {{ model['window_days'] }} 天有 {{ model['active_days'] }} 天学习记录，
+            但还没有完成过计划。先完成 1~2 个任务，引擎就能算出你的完成速度并给出预测。
+          </p>
+        {% else %}
+          <h2 class="pace-conclusion">
+            按当前速度，预计
+            <strong>{{ overall['eta_date'].strftime('%Y 年 %m 月 %d 日') }}</strong>
+            完成全部计划
+          </h2>
+          <p class="pace-detail">
+            考试日 {{ model['exam_date'].strftime('%Y-%m-%d') }}（剩余 {{ model['days_left'] }} 天）——预计
+            {% if overall['margin_days'] >= 0 %}
+              <span class="pace-ahead">提前 {{ overall['margin_days'] }} 天</span>
+            {% else %}
+              <span class="pace-behind">落后 {{ -overall['margin_days'] }} 天</span>
+            {% endif %}
+            {% if overall['margin_days'] < 0 %} · 需要调整节奏{% endif %}
+          </p>
+        {% endif %}
+      </div>
+      <div class="pace-hero-right">
+        <div class="pace-kpi">
+          <span class="kpi-label">剩余计划</span>
+          <strong>{{ overall['backlog'] }}</strong><em>个</em>
+        </div>
+        <div class="pace-kpi">
+          <span class="kpi-label">完成速度（近 {{ model['window_days'] }} 天）</span>
+          <strong>{{ overall['speed_label'] }}</strong><em>个 / 天</em>
+        </div>
+        <div class="pace-kpi">
+          <span class="kpi-label">当前日均投入</span>
+          <strong>{{ overall['daily_minutes_now'] }}</strong><em>分钟</em>
+        </div>
+        {% if overall['needed_daily'] is not none %}
+          <div class="pace-kpi">
+            <span class="kpi-label">考前完成需日均</span>
+            <strong class="{% if overall['needed_daily'] > overall['daily_minutes_now'] %}pace-behind{% endif %}">{{ overall['needed_daily'] }}</strong><em>分钟</em>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    {% if overall['status'] in ('behind', 'critical') and overall['needed_daily'] is not none %}
+      <div class="pace-gap">
+        投入缺口：当前日均 {{ overall['daily_minutes_now'] }} 分钟，要在考试日前完成全部剩余计划，
+        需要日均约 <strong>{{ overall['needed_daily'] }}</strong> 分钟（每天 +{{ overall['extra_minutes'] }} 分钟）。
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- 科目进度预测 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>科目进度预测</h2>
+      <span class="pill">剩余 {{ overall['backlog'] }} 项</span>
+    </div>
+    {% if model['subjects'] %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>科目</th>
+            <th>剩余 / 总计</th>
+            <th>逾期</th>
+            <th>速度（近 {{ model['window_days'] }} 天）</th>
+            <th>日均投入</th>
+            <th>预计完成</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in model['subjects'] %}
+            <tr>
+              <td><span class="badge">{{ item['subject'] }}</span></td>
+              <td>{{ item['backlog'] }} / {{ item['total'] }}</td>
+              <td class="{% if item['overdue'] %}pace-behind{% endif %}">{{ item['overdue'] }} 项</td>
+              <td>{{ item['speed_label'] }} 个 / 天</td>
+              <td>{{ item['daily_minutes'] }} 分钟</td>
+              <td>
+                {% if item['eta_date'] %}
+                  {{ item['eta_date'].strftime('%m-%d') }}
+                  <span class="muted">
+                    （{% if item['margin_days'] >= 0 %}提前 {{ item['margin_days'] }}{% else %}落后 {{ -item['margin_days'] }}{% endif %} 天）
+                  </span>
+                {% else %}
+                  <span class="muted">—</span>
+                {% endif %}
+              </td>
+              <td><span class="status-pill status-{{ item['status'] }}">{{ status_labels[item['status']] }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty">还没有学习计划，先去<a href="{{ url_for('plans') }}">学习计划</a>添加任务。</div>
+    {% endif %}
+    <p class="chart-note" style="margin: 10px 0 0;">
+      口径：完成速度按任务原定日期的完成情况统计；科目日均投入只含番茄钟记录（手动补录无科目归属）。
+    </p>
+  </section>
+
+  <!-- 差距诊断 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>差距诊断</h2>
+    </div>
+    <div class="diag-grid">
+      <div class="diag-item">
+        <span class="diag-label">逾期任务</span>
+        <strong class="{% if model['diagnosis']['overdue_total'] %}pace-behind{% endif %}">{{ model['diagnosis']['overdue_total'] }}</strong>
+        <em>项 · 累计逾期 {{ model['diagnosis']['overdue_days'] }} 天</em>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">最需要补的科目</span>
+        {% if model['diagnosis']['weakest'] %}
+          <strong>{{ model['diagnosis']['weakest']['subject'] }}</strong>
+          <em>
+            剩余 {{ model['diagnosis']['weakest']['backlog'] }} 项
+            {% if model['diagnosis']['weakest']['overdue'] %} · 逾期 {{ model['diagnosis']['weakest']['overdue'] }} 项{% endif %}
+          </em>
+        {% else %}
+          <strong>—</strong>
+          <em>没有剩余计划</em>
+        {% endif %}
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">节奏最稳的科目</span>
+        {% if model['diagnosis']['strongest'] %}
+          <strong>{{ model['diagnosis']['strongest']['subject'] }}</strong>
+          <em>提前 {{ model['diagnosis']['strongest']['margin_days'] }} 天完成</em>
+        {% else %}
+          <strong>—</strong>
+          <em>数据不足</em>
+        {% endif %}
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">逾期分布</span>
+        {% if model['diagnosis']['overdue_subjects'] %}
+          <strong class="pace-behind">{{ model['diagnosis']['overdue_subjects']|length }} 个科目</strong>
+          <em>
+            {% for item in model['diagnosis']['overdue_subjects'] %}
+              {{ item['subject'] }} {{ item['overdue'] }} 项{% if not loop.last %} · {% endif %}
+            {% endfor %}
+          </em>
+        {% else %}
+          <strong>无</strong>
+          <em>没有逾期任务</em>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 本周复盘卡 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>本周复盘卡</h2>
+      <span class="pill">规则生成 · 每周一更</span>
+    </div>
+    {% if llm_text %}
+      <div class="review-body">
+        <div class="review-col">
+          <h3>本周回顾</h3>
+          <p class="review-prose">{{ llm_text['review'] }}</p>
+        </div>
+        <div class="review-col">
+          <h3>本周行动</h3>
+          <p class="review-prose">{{ llm_text['actions'] }}</p>
+        </div>
+      </div>
+      <p class="chart-note" style="margin: 10px 0 0;">
+        🤖 文案由 AI 生成（{{ llm_text['model'] }} · {{ llm_text['generated_at'] }}），数字全部由规则计算。
+        <button class="btn btn-ghost btn-sm" type="submit" form="llm-refresh-form" style="margin-left: 8px;">重新生成</button>
+      </p>
+      <form id="llm-refresh-form" method="post" action="{{ url_for('generate_llm') }}" hidden></form>
+    {% else %}
+      <div class="review-body">
+        <div class="review-col">
+          <h3>本周回顾</h3>
+          <ul>
+            {% for fact in card['facts'] %}<li>{{ fact }}</li>{% endfor %}
+          </ul>
+        </div>
+        <div class="review-col">
+          <h3>本周行动</h3>
+          <ul>
+            {% for suggestion in card['suggestions'] %}<li>{{ suggestion }}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="llm-actions">
+        {% if llm_cfg['enabled'] %}
+          <form method="post" action="{{ url_for('generate_llm') }}">
+            <button class="btn btn-primary btn-sm" type="submit">🤖 用 AI 生成复盘文案</button>
+          </form>
+          <span class="muted">数字不变，只改写话术（调用 {{ llm_cfg['model'] }}）。</span>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('settings') }}">配置 AI 文案（可选）</a>
+          <span class="muted">让 AI 把以上事实改写成更自然的人话；数字不会变。</span>
+        {% endif %}
+      </div>
+    {% endif %}
+    <div class="experiment-box">
+      <span class="experiment-tag">🧪 本周只改一个变量</span>
+      <p><strong>{{ card['experiment']['title'] }}</strong> — {{ card['experiment']['detail'] }}</p>
+      {% if active_experiments %}
+        {% for exp in active_experiments %}
+          <p class="experiment-status">
+            进行中：{{ exp['title'] }}{% if exp['subject'] %}（{{ exp['subject'] }}）{% endif %}
+            · 已进行 {{ exp['elapsed_days'] }} 天 · 满 7 天自动判定
+          </p>
+        {% endfor %}
+        <p class="muted" style="font-size: 12px;">一次只改一个变量，当前实验结束后再开始下一个。</p>
+      {% else %}
+        <form method="post" action="{{ url_for('start_experiment') }}" class="experiment-form">
+          <input type="hidden" name="kind" value="{{ card['experiment']['kind'] }}">
+          <input type="hidden" name="subject" value="{{ card['experiment']['subject'] }}">
+          <input type="hidden" name="title" value="{{ card['experiment']['title'] }}">
+          <input type="hidden" name="detail" value="{{ card['experiment']['detail'] }}">
+          <button class="btn btn-primary btn-sm" type="submit">开始这个实验</button>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('experiments') }}">查看实验记录</a>
+        </form>
+      {% endif %}
+    </div>
+    <p class="chart-note" style="margin: 10px 0 0;">
+      数字全部由规则计算得出；AI 文案为可选增强，未配置或调用失败时自动降级为模板。
+    </p>
+  </section>
+{% endblock %}

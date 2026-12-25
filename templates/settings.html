@@ -74,6 +74,26 @@
       <p class="form-hint span-2">
         科目会用于任务归类和看板统计，最多 12 个。之后学习计划里输入新科目，也会自动补充到这里。
       </p>
+      <div class="form-section-title span-2">AI 文案（可选）</div>
+      <label>
+        <span>API Key（留空 = 使用模板文案）</span>
+        <input type="password" name="llm_api_key" maxlength="200" autocomplete="off"
+               value="{{ llm_cfg['api_key'] }}" placeholder="sk-...">
+      </label>
+      <label>
+        <span>接口地址（OpenAI 兼容）</span>
+        <input type="text" name="llm_base_url" maxlength="200"
+               value="{{ llm_cfg['base_url'] }}" placeholder="https://api.deepseek.com">
+      </label>
+      <label class="span-2">
+        <span>模型名称</span>
+        <input type="text" name="llm_model" maxlength="100"
+               value="{{ llm_cfg['model'] }}" placeholder="deepseek-chat">
+      </label>
+      <p class="form-hint span-2">
+        AI 只负责把规则算好的事实改写成更有温度的话术，数字永远由规则产出；
+        未配置或调用失败时自动降级为模板文案。支持 DeepSeek、通义、Kimi 等任何 OpenAI 兼容接口。
+      </p>
       <div class="form-actions span-2">
         <button class="btn btn-primary" type="submit">
           {{ '保存并进入仪表盘' if not profile['setup_done'] else '保存设置' }}

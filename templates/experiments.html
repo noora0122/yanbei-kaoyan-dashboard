@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}实验记录 · 研备{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>实验记录</h1>
+      <p class="sub">单变量实验：每周只改一个变量，用数据判断它有没有用</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-ghost" href="{{ url_for('pace') }}">← 回到进度诊断</a>
+    </div>
+  </div>
+
+  <!-- 进行中 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>进行中</h2>
+      {% if active %}<span class="pill">{{ active|length }} 个</span>{% endif %}
+    </div>
+    {% if active %}
+      {% for item in active %}
+        <div class="experiment-item">
+          <div class="experiment-item-main">
+            <p class="experiment-title">
+              <span class="experiment-tag">🧪 实验进行中</span>
+              <strong>{{ item['title'] }}</strong>
+              {% if item['subject'] %}<span class="badge">{{ item['subject'] }}</span>{% endif %}
+            </p>
+            <p class="muted">
+              开始于 {{ item['week_start'] }} · 已进行 {{ item['elapsed_days'] }} 天
+              · 满 7 天自动判定
+            </p>
+          </div>
+          <div class="experiment-item-actions">
+            {% if item['elapsed_days'] >= 3 %}
+              <form method="post" action="{{ url_for('finish_experiment', exp_id=item['id']) }}">
+                <button class="btn btn-sm btn-ghost" type="submit">提前判定</button>
+              </form>
+            {% else %}
+              <span class="muted">至少 3 天后才能判定</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">
+        没有进行中的实验。到<a href="{{ url_for('pace') }}">进度诊断</a>的复盘卡里开始一个吧。
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- 已完成 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>已完成的实验</h2>
+      <span class="pill">{{ done|length }} 个</span>
+    </div>
+    {% if done %}
+      {% for item in done %}
+        {% set r = item['result_data'] %}
+        <div class="experiment-item">
+          <div class="experiment-item-main">
+            <p class="experiment-title">
+              {% if r %}
+                <span class="status-pill status-{% if r['verdict'] == 'effective' %}ahead{% elif r['verdict'] == 'ineffective' %}critical{% else %}unknown{% endif %}">
+                  {{ r['verdict_label'] }}
+                </span>
+              {% endif %}
+              <strong>{{ item['title'] }}</strong>
+              {% if item['subject'] %}<span class="badge">{{ item['subject'] }}</span>{% endif %}
+            </p>
+            {% if r %}
+              <p class="experiment-verdict">{{ r['reason'] }}</p>
+              <p class="muted">
+                {{ r['primary_label'] }}：{{ r['primary_base'] }} → {{ r['primary_now'] }}
+                · {{ r['secondary_label'] }}：{{ r['secondary_base'] }} → {{ r['secondary_now'] }}
+                · 实验窗口 {{ r['days'] }} 天
+              </p>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">还没有完成过实验。</div>
+    {% endif %}
+  </section>
+
+  <!-- 复盘卡存档 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>复盘卡存档</h2>
+      <span class="pill">每周一更 · 最近 {{ reviews|length }} 周</span>
+    </div>
+    {% if reviews %}
+      {% for item in reviews %}
+        {% set m = item['metrics'] %}
+        <div class="experiment-item">
+          <div class="experiment-item-main">
+            <p class="experiment-title">
+              <strong>{{ item['week_start'] }} 起一周</strong>
+              <span class="status-pill status-{{ m['status'] }}">{{ status_labels[m['status']] }}</span>
+            </p>
+            <p class="muted">
+              学习 {{ m['minutes'] }} 分钟 · 计划完成 {{ m['plan_done'] }}/{{ m['plan_total'] }}
+              · 连续打卡 {{ m['streak'] }} 天 · 速度 {{ m['speed_label'] }} 个/天
+              {% if m['margin_days'] is not none %}
+                · {{ '提前' if m['margin_days'] >= 0 else '落后' }} {{ m['margin_days']|abs }} 天
+              {% endif %}
+            </p>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">
+        还没有存档。访问<a href="{{ url_for('pace') }}">进度诊断</a>后会自动存档本周复盘卡。
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

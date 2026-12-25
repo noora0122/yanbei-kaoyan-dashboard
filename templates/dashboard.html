@@ -79,6 +79,23 @@
     </section>
   </div>
 
+  <!-- v0.2 进度预测预览 -->
+  <a class="pace-strip" href="{{ url_for('pace') }}">
+    <span class="pace-strip-icon">📡</span>
+    {% if pace['overall']['status'] == 'done' %}
+      <span class="pace-strip-text"><strong>全部计划已完成</strong> · 剩余时间交给错题与模考</span>
+    {% elif pace['overall']['status'] == 'unknown' %}
+      <span class="pace-strip-text"><strong>进度雷达待激活</strong> · 完成 1~2 个计划后解锁完成速度预测</span>
+    {% else %}
+      <span class="pace-strip-text">
+        <strong>按当前速度，预计 {{ pace['overall']['eta_date'].strftime('%m 月 %d 日') }} 完成全部计划</strong>
+        · {{ '提前' if pace['overall']['margin_days'] >= 0 else '落后' }} {{ pace['overall']['margin_days']|abs }} 天
+      </span>
+    {% endif %}
+    <span class="status-pill status-{{ pace['overall']['status'] }}">{{ status_labels[pace['overall']['status']] }}</span>
+    <span class="pace-strip-arrow">进度诊断 →</span>
+  </a>
+
   <div class="content-grid">
     <div class="col">
       <!-- 近 7 天趋势 -->

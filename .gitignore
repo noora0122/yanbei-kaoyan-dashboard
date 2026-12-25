@@ -8,6 +8,7 @@ venv/
 *.db
 kaoyan.db
 
+
 # 环境与编辑器
 .env
 .DS_Store

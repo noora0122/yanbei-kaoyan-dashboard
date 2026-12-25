@@ -463,6 +463,131 @@
     }
     .focus-widget.is-break .focus-mode { color: var(--blue-deep); }
 
+    /* ---------- 进度诊断（v0.2） ---------- */
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-done { color: #15803d; background: #dcfce7; }
+    .status-unknown { color: #64748b; background: #f1f5f9; }
+    .status-ahead { color: #15803d; background: #dcfce7; }
+    .status-ontrack { color: #0369a1; background: #e0f2fe; }
+    .status-behind { color: #b45309; background: #fef3c7; }
+    .status-critical { color: #b91c1c; background: #fee2e2; }
+
+    .pace-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      color: var(--ink);
+      flex-wrap: wrap;
+    }
+    .pace-strip:hover { text-decoration: none; border-color: var(--teal); }
+    .pace-strip-icon { font-size: 20px; }
+    .pace-strip-text { flex: 1; min-width: 220px; font-size: 14px; }
+    .pace-strip-text strong { margin-right: 4px; }
+    .pace-strip-arrow { font-size: 13px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+
+    .pace-hero { display: flex; gap: 24px; flex-wrap: wrap; }
+    .pace-hero-left { flex: 1.6; min-width: 280px; }
+    .pace-hero-right {
+      flex: 1;
+      min-width: 240px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-content: start;
+    }
+    .pace-conclusion { margin: 12px 0 8px; font-size: 22px; }
+    .pace-conclusion strong { color: var(--blue-deep); }
+    .pace-detail { margin: 0; color: var(--muted); font-size: 14px; }
+    .pace-ahead { color: #15803d; font-weight: 700; }
+    .pace-behind { color: #b91c1c; font-weight: 700; }
+    .pace-kpi {
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .kpi-label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; }
+    .pace-kpi strong { font-size: 22px; }
+    .pace-kpi em { margin-left: 4px; font-style: normal; font-size: 12px; color: var(--muted); }
+    .pace-gap {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      font-size: 14px;
+    }
+    .diag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .diag-item {
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .diag-label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; }
+    .diag-item strong { display: block; margin-top: 6px; font-size: 20px; }
+    .diag-item em { display: block; margin-top: 4px; font-style: normal; font-size: 12px; color: var(--muted); }
+    .review-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .review-col h3 { margin: 0 0 10px; font-size: 14px; }
+    .review-col ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+    }
+    .experiment-box {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e7f8f1, #e0f2fe);
+      border: 1px solid #c7ecdd;
+    }
+    .experiment-tag { font-size: 12px; font-weight: 800; color: var(--teal-deep); }
+    .experiment-box p { margin: 6px 0 0; font-size: 14px; }
+    .experiment-form { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .experiment-status { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: var(--teal-deep); }
+    .experiment-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px dashed var(--line);
+      flex-wrap: wrap;
+    }
+    .experiment-item:first-of-type { padding-top: 0; }
+    .experiment-item:last-of-type { padding-bottom: 0; border-bottom: none; }
+    .experiment-item-main { flex: 1; min-width: 220px; }
+    .experiment-title {
+      margin: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    .experiment-verdict { margin: 4px 0; font-size: 14px; }
+    .experiment-item-actions { flex-shrink: 0; }
+    .review-prose { margin: 0; font-size: 14px; line-height: 1.8; }
+    .llm-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .llm-actions form { margin: 0; }
+    .llm-actions .muted { font-size: 13px; }
+
     /* ---------- 任务列表 ---------- */
     .task-list { list-style: none; margin: 0; padding: 0; }
     .task-item {
@@ -644,6 +769,8 @@
       .welcome-card { padding: 24px; }
       .summary-grid { grid-template-columns: 1fr 1fr; }
       .focus-widget { left: 12px; right: 12px; bottom: 12px; width: auto; }
+      .diag-grid { grid-template-columns: 1fr 1fr; }
+      .review-body { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -661,6 +788,8 @@
       <nav>
         <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' else '' }}">仪表盘</a>
         <a href="{{ url_for('plans') }}" class="{{ 'active' if request.endpoint == 'plans' else '' }}">学习计划</a>
+        <a href="{{ url_for('pace') }}" class="{{ 'active' if request.endpoint == 'pace' else '' }}">进度诊断</a>
+        <a href="{{ url_for('experiments') }}" class="{{ 'active' if request.endpoint == 'experiments' else '' }}">实验记录</a>
         <a href="{{ url_for('focus_history') }}" class="{{ 'active' if request.endpoint == 'focus_history' else '' }}">专注记录</a>
         <a href="{{ url_for('settings') }}" class="{{ 'active' if request.endpoint in ['settings', 'save_settings'] else '' }}">设置</a>
       </nav>
